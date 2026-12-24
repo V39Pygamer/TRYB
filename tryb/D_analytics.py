@@ -1,6 +1,6 @@
 """D - Analytics and reports."""
 
-from datetime import date, datetime, timedelta
+from datetime import datetime
 
 import A_data
 
@@ -81,6 +81,7 @@ def monthly_revenue():
         A_data.pause()
         return
 
+    # Count payments collected in this month, plus alterations charged this month.
     revenue = 0.0
     orders = A_data.read_csv("orders.csv")
     for order in orders:

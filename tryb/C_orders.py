@@ -1,6 +1,6 @@
 """C - Order processing, billing, status and receipts."""
 
-from datetime import date, datetime, timedelta
+from datetime import date, timedelta
 
 import A_data
 import B_customers
@@ -26,13 +26,8 @@ STATUSES = [
     "delivered", "cancelled"
 ]
 
-DELIVERY_DAYS = {
-    "shirt": 7,
-    "pant": 7,
-    "blouse": 8,
-    "dress": 10,
-    "suit": 12
-}
+# Demo mode: orders are due and marked delivered immediately.
+DELIVERY_DAYS = 0
 
 
 def order_menu():
@@ -77,14 +72,6 @@ def find_order(order_id):
     return None
 
 
-def valid_date(value):
-    try:
-        datetime.strptime(value, "%Y-%m-%d")
-        return True
-    except ValueError:
-        return False
-
-
 def create_order():
     A_data.header("Create Tailoring Order")
     customer_id = A_data.ask("Customer ID: ")
@@ -104,10 +91,8 @@ def create_order():
     tailor = A_data.ask("Assigned tailor name: ")
 
     order_date = date.today()
-    # The shop estimates delivery instead of asking the customer to guess.
-    delivery_date = (order_date + timedelta(
-        days=DELIVERY_DAYS[clothing_type]
-    )).isoformat()
+    # Demo mode uses zero wait days. Change DELIVERY_DAYS to restore delay.
+    delivery_date = (order_date + timedelta(days=DELIVERY_DAYS)).isoformat()
 
     print("\nChecking saved measurements for this customer and clothing type.")
     latest = B_customers.latest_measurements(customer_id, clothing_type)
@@ -127,6 +112,7 @@ def create_order():
     sleeve = latest["sleeve"]
     length = latest["length"]
 
+    # The clothing type selects its price from the CHARGES dictionary.
     total = CHARGES[clothing_type]
     advance = A_data.ask_float("Advance payment (stitching charge is Rs." + str(total) + "): ")
     if advance > total:
@@ -145,7 +131,7 @@ def create_order():
         "tailor": tailor,
         "order_date": order_date.isoformat(),
         "delivery_date": delivery_date,
-        "status": "Ordered",
+        "status": "Delivered",
         "chest": chest,
         "waist": waist,
         "shoulder": shoulder,
@@ -155,12 +141,14 @@ def create_order():
         "advance": str(advance),
         "balance": str(total - advance)
     }
+    # Save the new order so it is available to tracking and the staff backend.
     orders.append(order)
     A_data.write_csv("orders.csv", ORDER_FIELDS, orders)
 
     print("\nOrder created successfully.")
     print("Order ID:", order_id)
     print("Estimated delivery:", delivery_date)
+    print("Demo delivery: this order is marked Delivered immediately.")
     print("Stitching charge: Rs.", total)
     print("Balance: Rs.", total - advance)
     A_data.pause()

@@ -79,6 +79,7 @@ def record_alteration():
         A_data.pause()
         return
 
+    # The dictionary provides the fixed price for each alteration type.
     charge = ALTERATION_CHARGES[alteration_type]
     alterations = A_data.read_csv("alterations.csv")
     alteration_id = A_data.generate_id(
@@ -94,6 +95,7 @@ def record_alteration():
     alterations.append(alteration)
     A_data.write_csv("alterations.csv", ALTERATION_FIELDS, alterations)
 
+    # Add the alteration charge to the existing order balance.
     orders = A_data.read_csv("orders.csv")
     for saved_order in orders:
         if saved_order["order_id"] == order["order_id"]:
@@ -142,6 +144,7 @@ def measurement_check():
         A_data.pause()
         return
 
+    # Compare each saved order measurement with the customer's newest values.
     fields = ["chest", "waist", "shoulder", "sleeve", "length"]
     differences = []
     for field in fields:
@@ -188,6 +191,7 @@ def overdue_orders():
 def due_soon():
     A_data.header("Orders Due Within 2 Days")
     today = date.today()
+    # Both today and the next two days are included in this alert.
     limit = today + timedelta(days=2)
     rows = []
     for order in A_data.read_csv("orders.csv"):
@@ -245,6 +249,7 @@ def average_ratings():
         A_data.pause()
         return
 
+    # Keep a running total and count, then divide to get each average.
     by_tailor = {}
     tailor_counts = {}
     by_type = {}

@@ -14,6 +14,7 @@ import E_services
 def backend_menu():
     A_data.ensure_storage()
 
+    # Staff use this separate menu to manage records and update order statuses.
     while True:
         A_data.header("Staff / Backend Menu")
         print("1. Customer and Measurement Management")

@@ -1,6 +1,5 @@
 """B - Customer and measurement management."""
 
-import csv
 from datetime import date
 
 import A_data
@@ -64,6 +63,7 @@ def register_customer():
     name = A_data.ask("Full name: ")
     phone = A_data.ask("Phone number: ")
     address = A_data.ask("Address: ")
+    # Check both the length and that every character is a digit.
     if len(phone) != 10 or not phone.isdigit():
         print("Phone number must contain exactly 10 digits.")
         A_data.pause()
@@ -194,6 +194,7 @@ def add_measurement():
         "saved_date": date.today().isoformat()
     }
 
+    # Append rather than replace, so older measurements remain in the history.
     measurements = A_data.read_csv("measurements.csv")
     measurements.append(measurement)
     A_data.write_csv("measurements.csv", MEASURE_FIELDS, measurements)
@@ -211,6 +212,7 @@ def latest_measurements(customer_id, clothing_type=None):
                 matches.append(measurement)
     if not matches:
         return None
+    # Entries are appended by date, so the final match is the newest one.
     return matches[-1]
 
 

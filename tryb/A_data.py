@@ -12,6 +12,7 @@ import time
 
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+# Store data beside the program so it works from any cloned project folder.
 DATA_DIR = os.path.join(BASE_DIR, "data")
 
 
@@ -58,6 +59,7 @@ def read_csv(filename):
     """Read a CSV file and return a list of dictionaries."""
     ensure_storage()
     rows = []
+    # DictReader lets other modules access a cell by its column name.
     with open(file_path(filename), "r", newline="", encoding="utf-8") as csvfile:
         reader = csv.DictReader(csvfile)
         for row in reader:
@@ -69,6 +71,7 @@ def write_csv(filename, fieldnames, rows):
     """Replace a CSV file with a list of dictionaries."""
     ensure_storage()
     with open(file_path(filename), "w", newline="", encoding="utf-8") as csvfile:
+        # Rewrite the file with the header and the full current record list.
         writer = csv.DictWriter(csvfile, fieldnames=fieldnames)
         writer.writeheader()
         writer.writerows(rows)
@@ -177,6 +180,7 @@ def print_table(headers, rows):
 
 def generate_id(rows, id_field, prefix, start_number):
     """Generate the next unique ID by examining existing records."""
+    # Find the largest existing numeric suffix, then use the next number.
     highest = start_number - 1
     for row in rows:
         value = row.get(id_field, "")

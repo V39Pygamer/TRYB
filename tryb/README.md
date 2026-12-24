@@ -20,9 +20,11 @@ python3 backend.py
 The backend CLI provides customer management, order management, analytics,
 alerts, alterations, and feedback administration.
 
-Orders move through `Ordered`, `Packed`, `Shipped`, `Out for Delivery`, and
-`Delivered`. The customer app calculates an estimated delivery date from the
-clothing type and displays the order progress as a timeline and percentage.
+Demo mode sets every estimated delivery date to today and immediately marks
+new orders as `Delivered`, so feedback, alterations, and receipts can be tested
+right away. Staff can change an order status in the backend to test other
+tracking stages and delivery alerts. The customer app displays order progress
+as a timeline and percentage.
 
 The `data` folder and CSV files are created automatically on the first run.
 

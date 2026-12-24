@@ -46,6 +46,7 @@ def track_order():
         "delivered": 4
     }
 
+    # Five steps means each completed step contributes 20 percent.
     if status == "cancelled":
         progress = 0
         current_index = -1
@@ -83,6 +84,7 @@ def track_order():
 def customer_menu():
     A_data.ensure_storage()
 
+    # Repeat the menu until the customer chooses Exit.
     while True:
         A_data.header("Customer Menu")
         print("1. Register / Update My Customer Profile")

@@ -1,0 +1,2 @@
+order_id,customer_id,measurement_id,clothing_type,fabric,requirements,total_amount,order_date,delivery_date,actual_delivery_date,status,tailor_name
+O001,C001,M001,Shirt,Cotton,,500,2026-12-20,2026-12-25,,Received,Ravi

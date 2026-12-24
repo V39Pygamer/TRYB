@@ -1,0 +1,2 @@
+payment_id,order_id,amount,payment_date,payment_type
+P001,O001,200,2026-12-20,Advance

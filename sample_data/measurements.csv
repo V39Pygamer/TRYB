@@ -1,0 +1,2 @@
+measurement_id,customer_id,clothing_type,chest,waist,shoulder,sleeve,length,measurement_date
+M001,C001,Shirt,90,76,40,60,70,2026-12-20

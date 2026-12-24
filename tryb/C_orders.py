@@ -22,7 +22,7 @@ CHARGES = {
 }
 
 STATUSES = [
-    "ordered", "packed", "shipped", "out for delivery",
+    "received", "cutting", "stitching", "ready",
     "delivered", "cancelled"
 ]
 
@@ -196,7 +196,7 @@ def update_status():
 
     for order in orders:
         if order["order_id"].lower() == order_id.lower():
-            print("Statuses: ordered, packed, shipped, out for delivery, delivered, cancelled")
+            print("Statuses: received, cutting, stitching, ready, delivered, cancelled")
             status = A_data.ask("New status: ").lower()
             if status not in STATUSES:
                 print("Invalid status.")

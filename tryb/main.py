@@ -22,27 +22,28 @@ def track_order():
     name = customer["name"] if customer else "Customer"
     status = order["status"].strip().lower()
     # Accept old CSV records while keeping the new customer-friendly names.
+    # Translate statuses saved by earlier app versions to their closest new stage.
     old_statuses = {
-        "received": "ordered",
-        "cutting": "packed",
-        "stitching": "shipped",
-        "ready": "out for delivery"
+        "ordered": "received",
+        "packed": "cutting",
+        "shipped": "stitching",
+        "out for delivery": "ready"
     }
     if status in old_statuses:
         status = old_statuses[status]
 
     stages = [
-        ("Ordered", "Shop received your tailoring request"),
-        ("Packed", "Fabric and measurements are prepared"),
-        ("Shipped", "Tailoring work is in progress"),
-        ("Out for Delivery", "Your order is on the way"),
+        ("Received", "Shop received your tailoring request"),
+        ("Cutting", "Fabric is being cut to your measurements"),
+        ("Stitching", "Your clothing is being stitched"),
+        ("Ready", "Your order is ready for delivery"),
         ("Delivered", "Order received successfully"),
     ]
     stage_index = {
-        "ordered": 0,
-        "packed": 1,
-        "shipped": 2,
-        "out for delivery": 3,
+        "received": 0,
+        "cutting": 1,
+        "stitching": 2,
+        "ready": 3,
         "delivered": 4
     }
 

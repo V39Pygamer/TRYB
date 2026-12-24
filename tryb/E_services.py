@@ -60,6 +60,7 @@ def services_menu():
 
 
 def record_alteration():
+    """Save an alteration and add its flat charge to the original order balance."""
     A_data.header("Record Alteration")
     order_id = A_data.ask("Original delivered order ID: ")
     order = C_orders.find_order(order_id)
@@ -79,7 +80,7 @@ def record_alteration():
         A_data.pause()
         return
 
-    # The dictionary provides the fixed price for each alteration type.
+    # Look up the fixed price instead of asking the user to enter a charge.
     charge = ALTERATION_CHARGES[alteration_type]
     alterations = A_data.read_csv("alterations.csv")
     alteration_id = A_data.generate_id(
@@ -92,10 +93,11 @@ def record_alteration():
         "charge": str(charge),
         "alteration_date": date.today().isoformat()
     }
+    # Keep an audit record in alterations.csv as well as updating the order.
     alterations.append(alteration)
     A_data.write_csv("alterations.csv", ALTERATION_FIELDS, alterations)
 
-    # Add the alteration charge to the existing order balance.
+    # The order balance is the unpaid amount, so the new fee is added to it.
     orders = A_data.read_csv("orders.csv")
     for saved_order in orders:
         if saved_order["order_id"] == order["order_id"]:
@@ -128,6 +130,7 @@ def view_alterations():
 
 
 def measurement_check():
+    """Compare the measurements on an order with the customer's latest set."""
     A_data.header("Pre-delivery Measurement Check")
     order_id = A_data.ask("Order ID: ")
     order = C_orders.find_order(order_id)
@@ -144,7 +147,9 @@ def measurement_check():
         A_data.pause()
         return
 
-    # Compare each saved order measurement with the customer's newest values.
+    # Fetch the latest set for this exact garment type; a suit size should not
+    # be compared with a blouse order, for example.
+    # Then compare each order value with the customer's newest saved value.
     fields = ["chest", "waist", "shoulder", "sleeve", "length"]
     differences = []
     for field in fields:
@@ -167,6 +172,7 @@ def parse_date(value):
 
 
 def overdue_orders():
+    """Show unfinished orders whose expected delivery date is in the past."""
     A_data.header("Overdue Orders")
     today = date.today()
     rows = []
@@ -180,6 +186,7 @@ def overdue_orders():
                         order["delivery_date"], order["status"]
                     ])
             except ValueError:
+                # Ignore a malformed date so one bad row does not stop the report.
                 pass
     A_data.print_table(
         ["Order", "Customer", "Expected", "Status"],
@@ -189,6 +196,7 @@ def overdue_orders():
 
 
 def due_soon():
+    """Show unfinished orders due today or during the next two days."""
     A_data.header("Orders Due Within 2 Days")
     today = date.today()
     # Both today and the next two days are included in this alert.
@@ -204,6 +212,7 @@ def due_soon():
                         order["delivery_date"], order["status"]
                     ])
             except ValueError:
+                # Ignore a malformed date so one bad row does not stop the report.
                 pass
     A_data.print_table(
         ["Order", "Customer", "Due Date", "Status"],
@@ -242,6 +251,7 @@ def record_feedback():
 
 
 def average_ratings():
+    """Calculate average feedback scores grouped by tailor and garment type."""
     A_data.header("Average Ratings")
     feedback_rows = A_data.read_csv("feedback.csv")
     if not feedback_rows:
@@ -249,7 +259,7 @@ def average_ratings():
         A_data.pause()
         return
 
-    # Keep a running total and count, then divide to get each average.
+    # Averages need both a running total and a count for each group.
     by_tailor = {}
     tailor_counts = {}
     by_type = {}
@@ -258,6 +268,7 @@ def average_ratings():
     for feedback in feedback_rows:
         order = C_orders.find_order(feedback["order_id"])
         if order is not None:
+            # Feedback stores an order ID; the order supplies its tailor and type.
             rating = float(feedback["rating"])
             tailor = order["tailor"].strip().title()
             clothing_type = order["clothing_type"].title()
